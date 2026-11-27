@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 from typing import Optional
 from fastapi import FastAPI, model_validate, status, Depends, Query
-from sqlmodel import SQLModel,  create_engine, Session
+from sqlmodel import SQLModel,  create_engine, Session, select
 
 sqllite_url = "somehting"
 engine = create_engine(sqllite_url, echo= True)
@@ -32,3 +32,10 @@ def updatethetask(request: Task, task_id : int = Query(le = 3), session: Session
     session.refresh(data1)
     return data1
     
+@app.get("/task/{offset}/{limit}/{id}")
+def getatsak(id: int, offset: int, limit: int, session: Session = Depends(get_session)):
+    data = Select(Task)
+    data = data.where(Task.id == id)
+    data = data.offset(offset).limit(limit)
+    data = session.exec(data).all()
+    return data
